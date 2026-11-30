@@ -8,4 +8,4 @@ export const firebaseConfig = {
   measurementId: "G-LT57JW06TG"
 };
 
-export const recaptchaSiteKey = "6LeahjouAAAAAPfU7t9k84EOEfuuTUb_4khjjqI0";
+export const recaptchaKey = "6LfyiDouAAAAADwMk5zT_HoxHL7vPuvY9YolflHv";

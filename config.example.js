@@ -7,4 +7,4 @@ export const firebaseConfig = {
   appId: "YOUR_APP_ID"
 };
 
-export const recaptchaSiteKey = "YOUR_RECAPTCHA_V3_SITE_KEY";
+export const recaptchaKey = "YOUR_RECAPTCHA_ENTERPRISE_KEY";

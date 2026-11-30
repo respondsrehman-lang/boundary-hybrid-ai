@@ -31,7 +31,7 @@ Use `http://localhost:8000/?mock=1` to exercise the whole UI without Firebase cr
 ## Firebase setup (project `debug-q`)
 
 1. Enable AI Logic: `npx -y firebase-tools@latest init ailogic` from this folder after `firebase login`. This enables `generativelanguage.googleapis.com` and `firebasevertexai.googleapis.com` and allows the Firebase AI Logic API on the web key.
-2. App Check is enforced for AI Logic by default. Create a **reCAPTCHA v3** site at <https://www.google.com/recaptcha/admin/create> for your GitHub Pages domain. Put the **site key** in `config.js`; enter the **secret key** only at Firebase Console → App Check → Apps. Never commit the secret.
+2. App Check is enforced for AI Logic by default. In Google Cloud → **Fraud Defense → reCAPTCHA**, enable the reCAPTCHA Enterprise API and create a **Web**-type score-based key for `respondsrehman-lang.github.io` (no checkbox challenge, no `localhost`). Put the **key** in `config.js`; register the same key at Firebase Console → **Security → App Check → Apps** with the **reCAPTCHA Enterprise** provider. Never commit a secret.
 3. Open the app, paste the browser-console debug token into the "App Check debug token" panel, save and reload. Then register that token at Firebase Console → App Check → Apps → ⋮ → Manage debug tokens.
 4. For a real hybrid demo use desktop Chrome 139+ with `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input` enabled. Pre-download the model from DevTools console with `await LanguageModel.create()` (several minutes, ~4 GB). See `TESTER.md`.
 

@@ -1,4 +1,4 @@
-import { firebaseConfig, recaptchaSiteKey } from "./config.js";
+import { firebaseConfig, recaptchaKey } from "./config.js";
 import { scanIdentifiers, extractJson } from "./helpers.js";
 
 const mockMode = new URLSearchParams(location.search).has("mock");
@@ -41,7 +41,7 @@ if (savedToken && !mockMode) self.FIREBASE_APPCHECK_DEBUG_TOKEN = savedToken;
 
 const app = api.initializeApp(firebaseConfig);
 api.initializeAppCheck(app, {
-  provider: new api.ReCaptchaV3Provider(recaptchaSiteKey),
+  provider: new api.ReCaptchaEnterpriseProvider(recaptchaKey),
   isTokenAutoRefreshEnabled: true
 });
 
