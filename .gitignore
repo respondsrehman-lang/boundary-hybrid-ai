@@ -1,0 +1,9 @@
+node_modules/
+.impeccable/
+.DS_Store
+*.log
+*.tmp
+.env
+.env.*
+firebase-debug.log
+.firebase/

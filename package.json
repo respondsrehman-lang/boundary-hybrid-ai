@@ -1,0 +1,19 @@
+{
+  "name": "boundary-hybrid-ai",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Boundary — a hybrid on-device/cloud pre-send privacy checker built with Firebase AI Logic",
+  "license": "Apache-2.0",
+  "scripts": {
+    "build": "esbuild src/firebase-entry.js --bundle --format=esm --target=es2022 --minify --outfile=vendor/firebase.bundle.js",
+    "test": "node --test tests/*.test.js",
+    "check": "node --check app.js && node --check config.js && node --check src/firebase-entry.js"
+  },
+  "dependencies": {
+    "firebase": "^13.4.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

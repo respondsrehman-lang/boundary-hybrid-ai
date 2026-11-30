@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b12">
+  <meta name="description" content="Boundary checks a draft on your device first, then uses the cloud only to rewrite the safe parts. Built with Firebase AI Logic hybrid inference.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://*.google.com https://www.google.com https://recaptcha.google.com; frame-src https://www.google.com https://recaptcha.google.com; form-action 'self'">
+  <title>Boundary — check before you send</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#workbench">Skip to workbench</a>
+  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="#top"><span class="mark" aria-hidden="true"></span>BOUNDARY<span class="dot">/</span></a>
+      <nav class="masthead-nav" aria-label="Page sections">
+        <a href="#workbench">Workbench</a>
+        <a href="#how">How it works</a>
+        <a href="#history">Recent checks</a>
+      </nav>
+      <p class="model-chip"><span class="pulse" aria-hidden="true"></span>FIREBASE AI LOGIC · HYBRID</p>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <section class="intro" aria-labelledby="intro-title">
+      <h1 id="intro-title">Send the message.<br><em>Keep the secret.</em></h1>
+      <p class="lede">Boundary reads your draft on your own device first, names what would leak, then sends only the safe parts to the cloud for a clean rewrite.</p>
+      <div class="intro-actions">
+        <a class="btn btn-primary" href="#workbench">Open the workbench <span aria-hidden="true">↗</span></a>
+        <button id="preflightTop" class="btn btn-quiet" type="button">Check this device</button>
+      </div>
+      <div class="flow-strip" aria-label="How the handoff works">
+        <span class="flow-node flow-device"><span class="flow-dot" aria-hidden="true"></span>ON DEVICE · redact</span>
+        <span class="flow-line" aria-hidden="true"><span class="flow-travel"></span></span>
+        <span class="flow-node flow-cloud"><span class="flow-dot" aria-hidden="true"></span>IN CLOUD · rewrite</span>
+      </div>
+      <div id="preflightResult" class="preflight-result" role="status" hidden></div>
+    </section>
+
+    <section class="workbench" id="workbench" aria-label="Pre-send checker">
+      <div class="source-panel glass">
+        <div class="panel-head">
+          <h2 class="panel-title">Your draft</h2>
+          <button id="loadSample" class="linkish" type="button">Load example</button>
+        </div>
+
+        <label class="field-label" for="draftInput">Message to send</label>
+        <textarea id="draftInput" rows="6" maxlength="4000" spellcheck="true" placeholder="Paste the message you're about to send…">Hi Ayesha — please send the Q3 numbers to john.doe@example.com or call me on +1 415 555 0132 before Friday. The client is Greenfield Ltd and their contact is Sara Khan.</textarea>
+        <p id="charCount" class="charcount">0 characters</p>
+
+        <label class="field-label" for="rulesInput">Private rules <span class="label-hint">stay on this device</span></label>
+        <textarea id="rulesInput" rows="3" maxlength="1200" spellcheck="true" placeholder="No client names. No emails or phone numbers. Keep it formal.">No client names. No emails or phone numbers. Keep it formal.</textarea>
+
+        <fieldset class="mode-switch">
+          <legend class="field-label">Inference mode</legend>
+          <div class="segmented" role="radiogroup" aria-label="Inference mode">
+            <input type="radio" name="mode" id="modeHybrid" value="hybrid" checked>
+            <label for="modeHybrid">Hybrid</label>
+            <input type="radio" name="mode" id="modeDevice" value="device">
+            <label for="modeDevice">On-device only</label>
+            <span class="segment-thumb" aria-hidden="true"></span>
+          </div>
+          <p class="fine" id="modeHint">Hybrid: sensitive text stays on-device, the rewrite runs in the cloud.</p>
+        </fieldset>
+
+        <details class="advanced">
+          <summary>App Check debug token</summary>
+          <form id="tokenForm" class="token-form">
+            <label class="sr-only" for="tokenInput">App Check debug token</label>
+            <input id="tokenInput" type="password" maxlength="200" autocomplete="off" spellcheck="false" placeholder="Paste debug token, then save & reload">
+            <button class="btn btn-small" type="submit">Save &amp; reload</button>
+          </form>
+          <p class="fine">Stored in this browser only. Register it at Firebase → App Check → Apps → Manage debug tokens. Never commit it.</p>
+        </details>
+
+        <button id="checkBtn" class="btn btn-primary btn-wide" type="button">Check before sending <span aria-hidden="true">→</span></button>
+        <div id="working" class="working" hidden><span></span><span class="sr-only" role="status">Checking your draft…</span></div>
+        <p id="notice" class="notice" role="alert" hidden></p>
+      </div>
+
+      <div class="result-panel glass">
+        <div class="panel-head">
+          <h2 class="panel-title">The safe version</h2>
+          <span id="resultStamp" class="stamp">Ready when you are</span>
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          <div class="empty-orb" aria-hidden="true"><span></span></div>
+          <p>Write a draft, then run the check. The first pass never leaves your device.</p>
+        </div>
+
+        <div id="result" hidden>
+          <div class="route-row">
+            <span id="routeBadge" class="route route-device">ON DEVICE</span>
+            <span id="routeNote" class="route-note"></span>
+          </div>
+
+          <section class="result-block">
+            <p class="field-label">What would leak</p>
+            <ul id="violations" class="violation-list"></ul>
+          </section>
+
+          <section class="result-block">
+            <p class="field-label">Safe to send</p>
+            <div id="safeText" class="safe-text"></div>
+          </section>
+
+          <section class="result-block receipt">
+            <p class="field-label">Privacy receipt</p>
+            <dl id="receipt"></dl>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="how" id="how" aria-labelledby="how-title">
+      <h2 id="how-title">Three moves, one boundary</h2>
+      <div class="step-grid">
+        <article class="step-card glass">
+          <span class="step-no" aria-hidden="true">01</span>
+          <h3>Keep it local</h3>
+          <p>Gemini Nano on your device finds identifiers and applies your private rules. The raw draft is never sent anywhere.</p>
+          <span class="step-tag step-tag-device">ON DEVICE</span>
+        </article>
+        <article class="step-card glass">
+          <span class="step-no" aria-hidden="true">02</span>
+          <h3>Hand off the safe part</h3>
+          <p>Only the redacted text goes to the cloud, where Firebase AI Logic rewrites it into something you can actually send.</p>
+          <span class="step-tag step-tag-cloud">IN CLOUD</span>
+        </article>
+        <article class="step-card glass">
+          <span class="step-no" aria-hidden="true">03</span>
+          <h3>Show the receipt</h3>
+          <p>A route badge and a short receipt show exactly which model handled each step — no black box.</p>
+          <span class="step-tag">PROOF</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="history" id="history" aria-labelledby="history-title">
+      <div class="panel-head">
+        <h2 id="history-title">Recent checks</h2>
+        <button id="clearHistory" class="linkish" type="button">Clear</button>
+      </div>
+      <ul id="historyList" class="history-list"></ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>Boundary / built for #BuildHybridAI 2026</span>
+      <span>On-device privacy · cloud polish · Firebase AI Logic</span>
+    </div>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
